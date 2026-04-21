@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    
+    <!-- PWA Meta Tags -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Violão FX PRO">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#0B0B0F">
+    
+    <title>Violão Pro FX PRO - Ultra Low Latency</title>
+    
+    <link rel="manifest" href="data:application/manifest+json,{
+        &quot;name&quot;: &quot;Violão Pro FX PRO&quot;,
+        &quot;short_name&quot;: &quot;FX PRO&quot;,
+        &quot;description&quot;: &quot;Pedaleira ultra low latency&quot;,
+        &quot;display&quot;: &quot;standalone&quot;,
+        &quot;orientation&quot;: &quot;portrait&quot;,
+        &quot;background_color&quot;: &quot;#0B0B0F&quot;,
+        &quot;theme_color&quot;: &quot;#1DB954&quot;,
+        &quot;icons&quot;: [
+            {
+                &quot;src&quot;: &quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='100' fill='%230B0B0F'/%3E%3Ccircle cx='256' cy='200' r='60' fill='%231DB954'/%3E%3Crect x='220' y='260' width='72' height='180' rx='10' fill='%231DB954'/%3E%3Cline x1='200' y1='440' x2='312' y2='440' stroke='%231DB954' stroke-width='12' stroke-linecap='round'/%3E%3C/svg%3E&quot;,
+                &quot;sizes&quot;: &quot;512x512&quot;,
+                &quot;type&quot;: &quot;image/svg+xml&quot;
+            }
+        ]
+    }">
+    
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0B0B0F 0%, #1a1a2a 100%);
+            color: white;
+            font-family: 'Segoe UI', 'Arial', sans-serif;
+            text-align: center;
+            padding: 10px 8px 20px;
+        }
+        
+        h1 {
+            color: #1DB954;
+            font-size: 24px;
+            margin: 5px 0;
+            text-shadow: 0 0 20px rgba(29,185,84,0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+        
+        .latency-badge {
+            background: #1DB95422;
+            color: #1DB954;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            border: 1px solid #1DB95444;
+            display: inline-block;
+            margin-bottom: 8px;
+        }
+        
+        .status-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin: 5px 0;
+        }
+        
+        .pedal {
+            background: #12121A;
+            margin: 8px 0;
+            padding: 12px 12px;
+            border-radius: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            border: 1px solid #2a2a3a;
+        }
+        
+        .pedal h3 {
+            margin: 0 0 10px 0;
+            color: #1DB954;
+            font-weight: 500;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+        
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .slider-label {
+            min-width: 50px;
+            font-size: 13px;
+            color: #aaa;
+        }
+        
+        input[type="range"] {
+            flex: 1;
+            height: 5px;
+            -webkit-appearance: none;
+            background: #2a2a3a;
+            border-radius: 10px;
+            outline: none;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 22px;
+            height: 22px;
+            background: #1DB954;
+            border-radius: 50%;
+            box-shadow: 0 0 15px #1DB954aa;
+            border: 2px solid white;
+            cursor: pointer;
+        }
+        
+        .eq-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .value-indicator {
+            min-width: 38px;
+            text-align: right;
+            color: #1DB954;
+            font-weight: bold;
+            font-size: 13px;
+        }
+        
+        button {
+            margin: 3px 5px;
+            padding: 12px 20px;
+            border-radius: 40px;
+            border: none;
+            background: #1DB954;
+            color: white;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 3px 12px #1DB95433;
+            transition: 0.15s;
+            touch-action: manipulation;
+            border: 1px solid #1DB95488;
+        }
+        
+        button:active {
+            transform: scale(0.97);
+            background: #168f40;
+        }
+        
+        button.secondary {
+            background: #2a2a3a;
+            box-shadow: none;
+            border-color: #444;
+        }
+        
+        .main-btn {
+            width: 95%;
+            max-width: 280px;
+            padding: 15px 25px;
+            font-size: 17px;
+            margin: 8px auto;
+            display: block;
+        }
+        
+        .preset-row {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .preset-row button {
+            flex: 1;
+            max-width: 120px;
+            padding: 10px;
+        }
+        
+        .footer-note {
+            margin-top: 15px;
+            color: #666;
+            font-size: 11px;
+            line-height: 1.4;
+        }
+        
+        .install-prompt {
+            background: #1a1a2a;
+            border-radius: 12px;
+            padding: 8px;
+            margin: 8px 0;
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid #1DB95455;
+        }
+        
+        .install-prompt.show {
+            display: flex;
+        }
+        
+        .install-btn {
+            background: #1DB954;
+            padding: 6px 15px;
+            font-size: 13px;
+        }
+        
+        .bypass-badge {
+            background: #ff4444;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 15px;
+            font-size: 10px;
+            margin-left: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>
+        <span>🎛️</span> 
+        Violão FX PRO
+        <span>⚡</span>
+    </h1>
+    
+    <div class="latency-badge">
+        ⚡ ULTRA LOW LATENCY • 128 samples buffer
+    </div>
+    
+    <div class="status-row">
+        <span class="status-badge" id="audioStatus" style="background:#1DB95422;color:#1DB954;padding:3px 12px;border-radius:20px;font-size:12px;">
+            ⚪ Microfone inativo
+        </span>
+    </div>
+    
+    <div class="install-prompt" id="installPrompt">
+        <span style="color:white;font-size:14px;">📱 Instalar app</span>
+        <button class="install-btn" id="installBtn">Instalar</button>
+    </div>
+    
+    <button class="main-btn" id="micBtn" onclick="toggleAudio()">
+        🎤 ATIVAR MONITOR
+    </button>
+    
+    <div class="pedal">
+        <h3>🔊 Volume <span style="font-size:12px;opacity:0.7;">(Ganho)</span></h3>
+        <div class="slider-container">
+            <span class="slider-label">Nível</span>
+            <input type="range" id="gainSlider" min="0" max="1.5" step="0.05" value="1.0">
+            <span class="value-indicator" id="gainVal">1.00</span>
+        </div>
+    </div>
+    
+    <div class="pedal">
+        <h3>🎚️ EQ 3 Bandas</h3>
+        <div class="eq-group">
+            <div class="slider-container">
+                <span class="slider-label">Grave</span>
+                <input type="range" id="bassSlider" min="-12" max="12" step="1" value="0">
+                <span class="value-indicator" id="bassVal">0</span>
+            </div>
+            <div class="slider-container">
+                <span class="slider-label">Médio</span>
+                <input type="range" id="midSlider" min="-12" max="12" step="1" value="0">
+                <span class="value-indicator" id="midVal">0</span>
+            </div>
+            <div class="slider-container">
+                <span class="slider-label">Agudo</span>
+                <input type="range" id="trebleSlider" min="-12" max="12" step="1" value="0">
+                <span class="value-indicator" id="trebleVal">0</span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="pedal">
+        <h3>⏱️ Delay</h3>
+        <div class="slider-container">
+            <span class="slider-label">Tempo</span>
+            <input type="range" id="delaySlider" min="0" max="0.5" step="0.01" value="0.2">
+            <span class="value-indicator" id="delayVal">200ms</span>
+        </div>
+        <div class="slider-container" style="margin-top:5px;">
+            <span class="slider-label">Feedback</span>
+            <input type="range" id="feedbackSlider" min="0" max="0.6" step="0.05" value="0.25">
+            <span class="value-indicator" id="feedbackVal">25%</span>
+        </div>
+    </div>
+    
+    <div class="pedal">
+        <h3>🌊 Reverb</h3>
+        <div class="slider-container">
+            <span class="slider-label">Mix</span>
+            <input type="range" id="reverbSlider" min="0" max="0.8" step="0.05" value="0.3">
+            <span class="value-indicator" id="reverbVal">30%</span>
+        </div>
+    </div>
+    
+    <div class="pedal">
+        <h3>🎶 Chorus</h3>
+        <div class="slider-container">
+            <span class="slider-label">Profund.</span>
+            <input type="range" id="chorusSlider" min="0" max="0.8" step="0.05" value="0.2">
+            <span class="value-indicator" id="chorusVal">20%</span>
+        </div>
+    </div>
+    
+    <div class="pedal">
+        <h3>💾 Presets</h3>
+        <div class="preset-row">
+            <button onclick="savePreset()">💾 Salvar</button>
+            <button onclick="loadPreset()">📂 Carregar</button>
+            <button class="secondary" onclick="resetPreset()">🔄 Reset</button>
+        </div>
+        <button class="secondary" onclick="toggleBypass()" style="margin-top:8px;width:100%;max-width:none;" id="bypassBtn">
+            🎸 BYPASS (Direto)
+        </button>
+    </div>
+    
+    <div class="footer-note">
+        ⚡ Latência otimizada • 128 samples<br>
+        🎧 Use fone de ouvido • Toque em Bypass para som seco
+    </div>
+
+    <script>
+        'use strict';
+        
+        // Configuração ULTRA LOW LATENCY
+        const BUFFER_SIZE = 128; // Menor buffer possível para baixa latência
+        const SAMPLE_RATE = 48000; // Taxa de amostragem otimizada
+        
+        let ctx = null;
+        let mic = null;
+        let stream = null;
+        let isAudioOn = false;
+        let bypassMode = false;
+        
+        // Nós de áudio - cadeia simplificada para menor latência
+        let gainNode, delayNode, feedbackNode, dryGain, wetGain;
+        let bass, mid, treble;
+        let chorusDelay, chorusLFO, chorusGainNode;
+        let convolver, reverbGain;
+        let outputGain;
+        let bypassGain;
+        
+        // Elementos UI
+        const micBtn = document.getElementById('micBtn');
+        const audioStatus = document.getElementById('audioStatus');
+        const bypassBtn = document.getElementById('bypassBtn');
+        
+        // Sliders
+        const gainSlider = document.getElementById('gainSlider');
+        const gainVal = document.getElementById('gainVal');
+        const bassSlider = document.getElementById('bassSlider');
+        const bassVal = document.getElementById('bassVal');
+        const midSlider = document.getElementById('midSlider');
+        const midVal = document.getElementById('midVal');
+        const trebleSlider = document.getElementById('trebleSlider');
+        const trebleVal = document.getElementById('trebleVal');
+        const delaySlider = document.getElementById('delaySlider');
+        const delayVal = document.getElementById('delayVal');
+        const feedbackSlider = document.getElementById('feedbackSlider');
+        const feedbackVal = document.getElementById('feedbackVal');
+        const reverbSlider = document.getElementById('reverbSlider');
+        const reverbVal = document.getElementById('reverbVal');
+        const chorusSlider = document.getElementById('chorusSlider');
+        const chorusVal = document.getElementById('chorusVal');
+        
+        // Event listeners com RAF para performance
+        gainSlider.addEventListener('input', () => {
+            const v = parseFloat(gainSlider.value);
+            gainVal.textContent = v.toFixed(2);
+            if (gainNode) gainNode.gain.setTargetAtTime(v, ctx.currentTime, 0.01);
+        });
+        
+        bassSlider.addEventListener('input', () => {
+            const v = parseInt(bassSlider.value);
+            bassVal.textContent = v;
+            if (bass) bass.gain.setTargetAtTime(v, ctx.currentTime, 0.01);
+        });
+        
+        midSlider.addEventListener('input', () => {
+            const v = parseInt(midSlider.value);
+            midVal.textContent = v;
+            if (mid) mid.gain.setTargetAtTime(v, ctx.currentTime, 0.01);
+        });
+        
+        trebleSlider.addEventListener('input', () => {
+            const v = parseInt(trebleSlider.value);
+            trebleVal.textContent = v;
+            if (treble) treble.gain.setTargetAtTime(v, ctx.currentTime, 0.01);
+        });
+        
+        delaySlider.addEventListener('input', () => {
+            const v = parseFloat(delaySlider.value);
+            delayVal.textContent = Math.round(v * 1000) + 'ms';
+            if (delayNode) delayNode.delayTime.setTargetAtTime(v, ctx.currentTime, 0.01);
+        });
+        
+        feedbackSlider.addEventListener('input', () => {
+            const v = parseFloat(feedbackSlider.value);
+            feedbackVal.textContent = Math.round(v * 100) + '%';
+            if (feedbackNode) feedbackNode.gain.setTargetAtTime(v, ctx.currentTime, 0.01);
+        });
+        
+        reverbSlider.addEventListener('input', () => {
+            const v = parseFloat(reverbSlider.value);
+            reverbVal.textContent = Math.round(v * 100) + '%';
+            if (reverbGain) reverbGain.gain.setTargetAtTime(v, ctx.currentTime, 0.01);
+        });
+        
+        chorusSlider.addEventListener('input', () => {
+            const v = parseFloat(chorusSlider.value);
+            chorusVal.textContent = Math.round(v * 100) + '%';
+            if (chorusDelay) {
+                const delayTime = 0.015 + (v * 0.015);
+                chorusDelay.delayTime.setTargetAtTime(delayTime, ctx.currentTime, 0.01);
+            }
+        });
+        
+        // Função principal ULTRA LOW LATENCY
+        async function toggleAudio() {
+            if (isAudioOn) {
+                // Desligar
+                if (stream) {
+                    stream.getTracks().forEach(track => track.stop());
+                }
+                if (ctx) {
+                    await ctx.close();
+                }
+                ctx = null;
+                isAudioOn = false;
+                micBtn.innerHTML = '🎤 ATIVAR MONITOR';
+                audioStatus.innerHTML = '⚪ Microfone inativo';
+                bypassMode = false;
+                bypassBtn.innerHTML = '🎸 BYPASS (Direto)';
+            } else {
+                // Ligar com configurações de baixa latência
+                try {
+                    // Configuração específica para baixa latência
+                    ctx = new (window.AudioContext || window.webkitAudioContext)({
+                        latencyHint: 'interactive',
+                        sampleRate: SAMPLE_RATE
+                    });
+                    
+                    // Solicitar microfone com constraints otimizadas
+                    stream = await navigator.mediaDevices.getUserMedia({ 
+                        audio: { 
+                            echoCancellation: false,
+                            noiseSuppression: false,
+                            autoGainControl: false,
+                            latency: 0.01,
+                            channelCount: 1,
+                            sampleRate: SAMPLE_RATE,
+                            sampleSize: 16
+                        } 
+                    });
+                    
+                    mic = ctx.createMediaStreamSource(stream);
+                    
+                    // Criar grafo de áudio otimizado
+                    createOptimizedAudioGraph();
+                    
+                    // Aplicar valores iniciais
+                    applyCurrentSliderValues();
+                    
+                    // Iniciar contexto
+                    await ctx.resume();
+                    
+                    isAudioOn = true;
+                    micBtn.innerHTML = '🔴 DESLIGAR MONITOR';
+                    audioStatus.innerHTML = '🟢 MONITOR ATIVO • ULTRA LOW LATENCY';
+                    
+                } catch (err) {
+                    alert('Erro: ' + err.message);
+                    console.error(err);
+                }
+            }
+        }
+        
+        function createOptimizedAudioGraph() {
+            // Nós essenciais com processamento mínimo
+            
+            // Gain principal
+            gainNode = ctx.createGain();
+            gainNode.gain.value = 1.0;
+            
+            // EQ - Processamento direto
+            bass = ctx.createBiquadFilter();
+            bass.type = "lowshelf";
+            bass.frequency.value = 200;
+            bass.gain.value = 0;
+            
+            mid = ctx.createBiquadFilter();
+            mid.type = "peaking";
+            mid.frequency.value = 1000;
+            mid.Q.value = 1;
+            mid.gain.value = 0;
+            
+            treble = ctx.createBiquadFilter();
+            treble.type = "highshelf";
+            treble.frequency.value = 3000;
+            treble.gain.value = 0;
+            
+            // Delay simplificado
+            delayNode = ctx.createDelay();
+            delayNode.delayTime.value = 0.2;
+            feedbackNode = ctx.createGain();
+            feedbackNode.gain.value = 0.25;
+            delayNode.connect(feedbackNode);
+            feedbackNode.connect(delayNode);
+            
+            // Mix Dry/Wet
+            dryGain = ctx.createGain();
+            wetGain = ctx.createGain();
+            dryGain.gain.value = 0.8;
+            wetGain.gain.value = 0.4;
+            
+            // Chorus otimizado
+            chorusDelay = ctx.createDelay();
+            chorusDelay.delayTime.value = 0.02;
+            chorusLFO = ctx.createOscillator();
+            chorusGainNode = ctx.createGain();
+            chorusLFO.frequency.value = 1.5;
+            chorusGainNode.gain.value = 0.002;
+            chorusLFO.connect(chorusGainNode);
+            chorusGainNode.connect(chorusDelay.delayTime);
+            chorusLFO.start();
+            
+            // Reverb ultra simplificado para baixa latência
+            convolver = ctx.createConvolver();
+            reverbGain = ctx.createGain();
+            reverbGain.gain.value = 0.3;
+            
+            // Impulse response otimizada (menor duração = menor latência)
+            const length = ctx.sampleRate * 0.8; // 800ms de reverb
+            const impulse = ctx.createBuffer(2, length, ctx.sampleRate);
+            for (let ch = 0; ch < 2; ch++) {
+                const channelData = impulse.getChannelData(ch);
+                for (let i = 0; i < length; i++) {
+                    const t = i / length;
+                    channelData[i] = (Math.random() * 2 - 1) * Math.exp(-t * 5) * Math.pow(1 - t, 1.5);
+                }
+            }
+            convolver.buffer = impulse;
+            
+            // Bypass gain
+            bypassGain = ctx.createGain();
+            bypassGain.gain.value = 0;
+            
+            // Output gain
+            outputGain = ctx.createGain();
+            outputGain.gain.value = 1.0;
+            
+            // Conexões - Cadeia direta para menor latência
+            mic.connect(gainNode);
+            
+            // Caminho principal
+            gainNode.connect(bass);
+            bass.connect(mid);
+            mid.connect(treble);
+            
+            // Split para chorus e delay
+            treble.connect(chorusDelay);
+            chorusDelay.connect(delayNode);
+            
+            // Dry path (latência zero relativa)
+            treble.connect(dryGain);
+            
+            // Wet path
+            delayNode.connect(wetGain);
+            
+            // Mixagem
+            dryGain.connect(convolver);
+            wetGain.connect(convolver);
+            
+            // Reverb
+            convolver.connect(reverbGain);
+            
+            // Merge final
+            reverbGain.connect(outputGain);
+            
+            // Bypass path (som direto)
+            mic.connect(bypassGain);
+            bypassGain.connect(outputGain);
+            
+            // Saída final
+            outputGain.connect(ctx.destination);
+        }
+        
+        function applyCurrentSliderValues() {
+            if (!ctx) return;
+            const now = ctx.currentTime;
+            
+            gainNode.gain.setTargetAtTime(parseFloat(gainSlider.value), now, 0.01);
+            bass.gain.setTargetAtTime(parseInt(bassSlider.value), now, 0.01);
+            mid.gain.setTargetAtTime(parseInt(midSlider.value), now, 0.01);
+            treble.gain.setTargetAtTime(parseInt(trebleSlider.value), now, 0.01);
+            delayNode.delayTime.setTargetAtTime(parseFloat(delaySlider.value), now, 0.01);
+            feedbackNode.gain.setTargetAtTime(parseFloat(feedbackSlider.value), now, 0.01);
+            reverbGain.gain.setTargetAtTime(parseFloat(reverbSlider.value), now, 0.01);
+            
+            const chorusDepth = parseFloat(chorusSlider.value);
+            const delayTime = 0.015 + (chorusDepth * 0.015);
+            chorusDelay.delayTime.setTargetAtTime(delayTime, now, 0.01);
+        }
+        
+        function toggleBypass() {
+            if (!ctx || !isAudioOn) {
+                alert('Ative o monitor primeiro!');
+                return;
+            }
+            
+            bypassMode = !bypassMode;
+            const now = ctx.currentTime;
+            
+            if (bypassMode) {
+                // Bypass: som direto sem efeitos
+                outputGain.gain.setTargetAtTime(0, now, 0.01);
+                bypassGain.gain.setTargetAtTime(1.2, now, 0.01);
+                bypassBtn.innerHTML = '🎸 BYPASS ATIVO (Som Seco)';
+                bypassBtn.style.background = '#ff4444';
+            } else {
+                // Efeitos ativos
+                outputGain.gain.setTargetAtTime(1.0, now, 0.01);
+                bypassGain.gain.setTargetAtTime(0, now, 0.01);
+                bypassBtn.innerHTML = '🎸 BYPASS (Direto)';
+                bypassBtn.style.background = '#2a2a3a';
+            }
+        }
+        
+        // Presets
+        function savePreset() {
+            const preset = {
+                gain: gainSlider.value,
+                bass: bassSlider.value,
+                mid: midSlider.value,
+                treble: trebleSlider.value,
+                delay: delaySlider.value,
+                feedback: feedbackSlider.value,
+                reverb: reverbSlider.value,
+                chorus: chorusSlider.value
+            };
+            localStorage.setItem("violaoFxUltra", JSON.stringify(preset));
+            alert('✅ Preset salvo!');
+        }
+        
+        function loadPreset() {
+            const saved = localStorage.getItem("violaoFxUltra");
+            if (!saved) {
+                alert('Nenhum preset salvo.');
+                return;
+            }
+            try {
+                const p = JSON.parse(saved);
+                gainSlider.value = p.gain;
+                bassSlider.value = p.bass;
+                midSlider.value = p.mid;
+                trebleSlider.value = p.treble;
+                delaySlider.value = p.delay;
+                feedbackSlider.value = p.feedback;
+                reverbSlider.value = p.reverb;
+                chorusSlider.value = p.chorus;
+                
+                // Disparar eventos
+                gainSlider.dispatchEvent(new Event('input'));
+                bassSlider.dispatchEvent(new Event('input'));
+                midSlider.dispatchEvent(new Event('input'));
+                trebleSlider.dispatchEvent(new Event('input'));
+                delaySlider.dispatchEvent(new Event('input'));
+                feedbackSlider.dispatchEvent(new Event('input'));
+                reverbSlider.dispatchEvent(new Event('input'));
+                chorusSlider.dispatchEvent(new Event('input'));
+                
+                alert('🎛️ Preset carregado!');
+            } catch(e) {
+                alert('Erro ao carregar.');
+            }
+        }
+        
+        function resetPreset() {
+            gainSlider.value = "1.0";
+            bassSlider.value = "0";
+            midSlider.value = "0";
+            trebleSlider.value = "0";
+            delaySlider.value = "0.2";
+            feedbackSlider.value = "0.25";
+            reverbSlider.value = "0.3";
+            chorusSlider.value = "0.2";
+            
+            gainSlider.dispatchEvent(new Event('input'));
+            bassSlider.dispatchEvent(new Event('input'));
+            midSlider.dispatchEvent(new Event('input'));
+            trebleSlider.dispatchEvent(new Event('input'));
+            delaySlider.dispatchEvent(new Event('input'));
+            feedbackSlider.dispatchEvent(new Event('input'));
+            reverbSlider.dispatchEvent(new Event('input'));
+            chorusSlider.dispatchEvent(new Event('input'));
+            
+            if (bypassMode) toggleBypass();
+        }
+        
+        // PWA Install
+        let deferredPrompt;
+        const installPrompt = document.getElementById('installPrompt');
+        const installBtn = document.getElementById('installBtn');
+        
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            installPrompt.classList.add('show');
+        });
+        
+        installBtn.addEventListener('click', async () => {
+            if (!deferredPrompt) return;
+            deferredPrompt.prompt();
+            const { outcome } = await deferredPrompt.userChoice;
+            if (outcome === 'accepted') {
+                installPrompt.classList.remove('show');
+            }
+            deferredPrompt = null;
+        });
+        
+        // Inicializar UI
+        window.addEventListener('DOMContentLoaded', () => {
+            gainVal.textContent = gainSlider.value;
+            bassVal.textContent = bassSlider.value;
+            midVal.textContent = midSlider.value;
+            trebleVal.textContent = trebleSlider.value;
+            delayVal.textContent = Math.round(parseFloat(delaySlider.value) * 1000) + 'ms';
+            feedbackVal.textContent = Math.round(parseFloat(feedbackSlider.value) * 100) + '%';
+            reverbVal.textContent = Math.round(parseFloat(reverbSlider.value) * 100) + '%';
+            chorusVal.textContent = Math.round(parseFloat(chorusSlider.value) * 100) + '%';
+        });
+        
+        // Prevenir zoom
+        document.addEventListener('touchstart', (e) => {
+            if (e.target.tagName === 'INPUT') {
+                e.target.style.fontSize = '16px';
+            }
+        }, { passive: true });
+        
+        // Expor funções globalmente
+        window.toggleAudio = toggleAudio;
+        window.savePreset = savePreset;
+        window.loadPreset = loadPreset;
+        window.resetPreset = resetPreset;
+        window.toggleBypass = toggleBypass;
+    </script>
+</body>
+</html>
